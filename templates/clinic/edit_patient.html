@@ -1,0 +1,82 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Edit Patient — {{ patient.name }} — Clinix Intel{% endblock %}
+{% block page_title %}Edit Patient{% endblock %}
+{% block page_subtitle %}{{ patient.patient_id }} · Update patient record{% endblock %}
+
+{% block content %}
+<div style="max-width:640px; margin:0 auto;">
+    <a href="{% url 'receptionist_dashboard' %}"
+       style="display:inline-flex; align-items:center; gap:6px; color:var(--primary); text-decoration:none; font-size:0.875rem; font-weight:500; margin-bottom:20px;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Patient Registry
+    </a>
+
+    <div class="card-panel">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--border);">
+            <div style="width:46px;height:46px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;">
+                {{ patient.name|first|upper }}
+            </div>
+            <div>
+                <div style="font-weight:700; font-size:1rem; color:var(--text);">{{ patient.name }}</div>
+                <code style="background:var(--primary-light); color:var(--primary); padding:2px 8px; border-radius:5px; font-size:0.78rem;">{{ patient.patient_id }}</code>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label">Full Name <span style="color:var(--danger);">*</span></label>
+                    <input type="text" name="name" class="form-control" value="{{ patient.name }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Age <span style="color:var(--danger);">*</span></label>
+                    <input type="number" name="age" class="form-control" value="{{ patient.age }}" min="0" max="150" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Gender <span style="color:var(--danger);">*</span></label>
+                    <select name="gender" class="form-select" required>
+                        <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                        <option value="Other" {% if patient.gender == 'Other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Blood Group <span style="color:var(--danger);">*</span></label>
+                    <select name="blood_group" class="form-select" required>
+                        <option value="A+"  {% if patient.blood_group == "A+"  %}selected{% endif %}>A+</option>
+                        <option value="A-"  {% if patient.blood_group == "A-"  %}selected{% endif %}>A−</option>
+                        <option value="B+"  {% if patient.blood_group == "B+"  %}selected{% endif %}>B+</option>
+                        <option value="B-"  {% if patient.blood_group == "B-"  %}selected{% endif %}>B−</option>
+                        <option value="O+"  {% if patient.blood_group == "O+"  %}selected{% endif %}>O+</option>
+                        <option value="O-"  {% if patient.blood_group == "O-"  %}selected{% endif %}>O−</option>
+                        <option value="AB+" {% if patient.blood_group == "AB+" %}selected{% endif %}>AB+</option>
+                        <option value="AB-" {% if patient.blood_group == "AB-" %}selected{% endif %}>AB−</option>
+                        <option value="Unknown" {% if patient.blood_group == "Unknown" %}selected{% endif %}>Unknown</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Phone Number <span style="color:var(--danger);">*</span></label>
+                    <input type="text" name="phone_number" class="form-control" value="{{ patient.phone_number }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Emergency Contact <span style="color:var(--danger);">*</span></label>
+                    <input type="text" name="emergency_contact" class="form-control" value="{{ patient.emergency_contact }}" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Home Address <span style="color:var(--danger);">*</span></label>
+                    <textarea name="address" rows="3" class="form-control" required>{{ patient.address }}</textarea>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; border-top:1px solid var(--border); padding-top:18px; margin-top:20px;">
+                <a href="{% url 'receptionist_dashboard' %}" class="btn-outline-custom" style="text-decoration:none;">Cancel</a>
+                <button type="submit" class="btn-primary-custom">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

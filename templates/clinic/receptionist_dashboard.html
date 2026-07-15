@@ -1,0 +1,260 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Patient Registry — Clinix Intel{% endblock %}
+{% block page_title %}Patient Registry{% endblock %}
+{% block page_subtitle %}Search, register, and manage patient records for your clinic{% endblock %}
+
+{% block content %}
+
+<!-- Action Bar -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 style="font-size:1.15rem; font-weight:700; color:var(--text); margin:0;">All Patients</h2>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">
+            {% if query %}Showing results for "<strong>{{ query }}</strong>"{% else %}All registered patients in your clinic{% endif %}
+        </p>
+    </div>
+    <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#registerPatientModal">
+        <i class="fa-solid fa-user-plus"></i> Register New Patient
+    </button>
+</div>
+
+<!-- Search Bar -->
+<div class="card-panel mb-4" style="padding:16px 20px;">
+    <form method="GET" action="{% url 'receptionist_dashboard' %}">
+        <div class="d-flex gap-2">
+            <div style="position:relative; flex:1;">
+                <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.85rem;"></i>
+                <input type="text" name="q" class="form-control" style="padding-left:38px;"
+                       placeholder="Search by patient name, ID, or phone number..." value="{{ query }}">
+            </div>
+            <button type="submit" class="btn-primary-custom" style="white-space:nowrap;">
+                <i class="fa-solid fa-search"></i> Search
+            </button>
+            {% if query %}
+                <a href="{% url 'receptionist_dashboard' %}" class="btn-outline-custom" style="white-space:nowrap; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+                    <i class="fa-solid fa-xmark"></i> Clear
+                </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Patient Table -->
+<div class="card-panel">
+    <div class="card-panel-title">
+        <i class="fa-solid fa-address-book"></i>
+        Patient Records
+    </div>
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Patient</th>
+                    <th>Age / Gender</th>
+                    <th>Blood Group</th>
+                    <th>Phone</th>
+                    <th>Registered</th>
+                    <th>Assigned Doctor</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in patients %}
+                    <tr>
+                        <td>
+                            <code style="background:var(--bg-secondary); padding:2px 8px; border-radius:5px; font-size:0.8rem; color:var(--primary);">
+                                {{ p.patient_id }}
+                            </code>
+                        </td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:34px;height:34px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0;">
+                                    {{ p.name|first|upper }}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600;">{{ p.name }}</div>
+                                    <div style="font-size:0.75rem; color:var(--text-muted); max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                        {{ p.address }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ p.age }} yrs &nbsp;<span class="badge-gray">{{ p.gender }}</span></td>
+                        <td>
+                            <span style="background:#fef3cd; color:#8a5e00; border-radius:6px; padding:3px 9px; font-size:0.75rem; font-weight:700;">
+                                {{ p.blood_group }}
+                            </span>
+                        </td>
+                        <td style="color:var(--text-muted); font-size:0.875rem;">{{ p.phone_number }}</td>
+                        <td style="color:var(--text-muted); font-size:0.82rem;">{{ p.registration_date|date:"M d, Y" }}</td>
+                        <td>
+                            {% if p.assigned_doctor %}
+                                <span class="badge-blue" style="font-size:0.75rem; font-weight:600; padding:4px 8px; border-radius:6px; background:var(--primary-light); color:var(--primary); display:inline-flex; align-items:center; gap:4px;">
+                                    <i class="fa-solid fa-user-doctor"></i> Dr. {{ p.assigned_doctor.name }}
+                                </span>
+                            {% else %}
+                                <span style="color:var(--text-muted); font-size:0.75rem;">None</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align:right;">
+                            <div style="display:flex; gap:6px; justify-content:flex-end; align-items:center;">
+                                <a href="{% url 'patient_timeline' p.id %}" class="btn-outline-custom"
+                                   style="font-size:0.78rem; padding:5px 12px; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+                                    <i class="fa-solid fa-notes-medical"></i> History
+                                </a>
+                                <button class="btn-primary-custom" style="font-size:0.78rem; padding:5px 12px; display:inline-flex; align-items:center; gap:5px;"
+                                        data-bs-toggle="modal" data-bs-target="#assignDoctorModal-{{ p.id }}">
+                                    <i class="fa-solid fa-user-doctor"></i> Assign Doctor
+                                </button>
+                                <a href="{% url 'receptionist_edit_patient' p.id %}" class="btn-outline-custom"
+                                   style="font-size:0.78rem; padding:5px 12px; text-decoration:none; display:inline-flex; align-items:center; gap:5px; border-color:var(--border);">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </a>
+                            </div>
+
+                            <!-- Assign Doctor Modal for {{ p.name }} -->
+                            <div class="modal fade" id="assignDoctorModal-{{ p.id }}" tabindex="-1" aria-labelledby="assignDoctorModalLabel-{{ p.id }}" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content text-start">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="assignDoctorModalLabel-{{ p.id }}">
+                                                <i class="fa-solid fa-user-doctor me-2" style="color:var(--primary);"></i>
+                                                Assign Doctor for Consultation
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <form method="POST" action="{% url 'receptionist_assign_doctor' p.id %}">
+                                            {% csrf_token %}
+                                            <div class="modal-body" style="text-align: left;">
+                                                <div style="background:var(--primary-light); border:1px solid rgba(26,107,138,0.2); border-radius:10px; padding:12px 16px; margin-bottom:20px;">
+                                                    <span style="font-size:0.875rem; color:var(--text);">
+                                                        Assigning consultation for <strong>{{ p.name }}</strong>
+                                                        <code style="margin-left:6px; background:#fff; padding:1px 7px; border-radius:5px; font-size:0.78rem; color:var(--primary);">{{ p.patient_id }}</code>
+                                                    </span>
+                                                </div>
+                                                
+                                                <div class="mb-3">
+                                                    <label class="form-label">Select Doctor <span style="color:var(--danger);">*</span></label>
+                                                    <select name="doctor_id" class="form-select" required>
+                                                        <option value="" disabled selected>Choose a doctor...</option>
+                                                        {% for doc in doctors %}
+                                                            <option value="{{ doc.id }}">Dr. {{ doc.name }} ({{ doc.specialty }})</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                
+                                                <div class="mb-3">
+                                                    <label class="form-label">Chief Symptoms / Reason for Visit <span style="color:var(--text-muted); font-weight:400;">(Optional)</span></label>
+                                                    <textarea name="symptoms" rows="3" class="form-control" placeholder="Describe symptoms or reasons for visit..."></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn-primary-custom">
+                                                    <i class="fa-solid fa-check"></i> Assign Doctor
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align:center; padding:40px; color:var(--text-muted);">
+                            <i class="fa-solid fa-users fa-2x mb-3 d-block" style="opacity:0.25;"></i>
+                            {% if query %}
+                                No patients found for "<strong>{{ query }}</strong>".
+                            {% else %}
+                                No patients registered yet.
+                            {% endif %}
+                            <br>
+                            <button class="btn-primary-custom mt-3" style="font-size:0.82rem;" data-bs-toggle="modal" data-bs-target="#registerPatientModal">
+                                <i class="fa-solid fa-user-plus"></i> Register First Patient
+                            </button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- ── Register Patient Modal ── -->
+<div class="modal fade" id="registerPatientModal" tabindex="-1" aria-labelledby="registerPatientLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="registerPatientLabel">
+                    <i class="fa-solid fa-user-plus me-2" style="color:var(--primary);"></i>
+                    Patient Intake Registration
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'receptionist_dashboard' %}">
+                {% csrf_token %}
+                <input type="hidden" name="register_patient" value="1">
+                <div class="modal-body">
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Full Name <span style="color:var(--danger);">*</span></label>
+                            <input type="text" name="name" class="form-control" placeholder="Patient full name" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Age <span style="color:var(--danger);">*</span></label>
+                            <input type="number" name="age" class="form-control" placeholder="Age" min="0" max="150" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Gender <span style="color:var(--danger);">*</span></label>
+                            <select name="gender" class="form-select" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Blood Group <span style="color:var(--danger);">*</span></label>
+                            <select name="blood_group" class="form-select" required>
+                                <option value="A+">A+</option>
+                                <option value="A-">A−</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B−</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O−</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB−</option>
+                                <option value="Unknown">Unknown</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number <span style="color:var(--danger);">*</span></label>
+                            <input type="text" name="phone_number" class="form-control" placeholder="+91 98765 43210" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Emergency Contact <span style="color:var(--danger);">*</span></label>
+                            <input type="text" name="emergency_contact" class="form-control" placeholder="Spouse: +91 98765 43210" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Home Address <span style="color:var(--danger);">*</span></label>
+                            <textarea name="address" rows="2" class="form-control" placeholder="Complete home address..." required></textarea>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-primary-custom">
+                        <i class="fa-solid fa-user-plus"></i> Register Patient
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

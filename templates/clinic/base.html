@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Clinical Intelligence{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg:           #f5f0eb;       /* warm cream */
+            --bg-secondary: #ede8e2;       /* slightly darker cream */
+            --sidebar:      #ffffff;       /* white sidebar */
+            --card:         #ffffff;       /* white cards */
+            --primary:      #1a6b8a;       /* medical teal-blue */
+            --primary-light:#e6f3f8;       /* very light teal for hover */
+            --accent:       #2ea8c8;       /* bright teal accent */
+            --success:      #1a7a4a;
+            --danger:       #c0392b;
+            --warning:      #d68910;
+            --text:         #1a2332;       /* deep navy text */
+            --text-muted:   #6b7a8d;       /* muted gray-blue */
+            --border:       #ddd8d2;       /* warm gray border */
+            --shadow:       0 2px 12px rgba(0,0,0,0.07);
+            --shadow-md:    0 4px 20px rgba(0,0,0,0.10);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            background-color: var(--sidebar);
+            border-right: 1px solid var(--border);
+            min-height: 100vh;
+            position: fixed;
+            width: 256px;
+            top: 0; left: 0;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+        }
+
+        .brand-section {
+            padding: 22px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 38px; height: 38px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: var(--primary);
+            letter-spacing: -0.3px;
+        }
+
+        .brand-tagline {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .nav-section-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 18px 20px 6px;
+        }
+
+        .nav-links {
+            padding: 8px 12px;
+            flex: 1;
+        }
+
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px 14px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        .nav-item-link i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .nav-item-link:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-item-link.active {
+            background-color: var(--primary);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .nav-item-link.active i { color: #fff; }
+
+        .nav-item-link.danger-link:hover {
+            background-color: #fdecea;
+            color: var(--danger);
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ── Top Header ── */
+        .top-header {
+            height: 64px;
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            margin-left: 256px;
+            box-shadow: var(--shadow);
+        }
+
+        .page-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .page-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: var(--bg);
+            padding: 7px 14px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+
+        .user-avatar {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .role-pill {
+            font-size: 0.68rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .role-super         { background:#e8e2f7; color:#6c3fc5; }
+        .role-admin         { background:#fff3cd; color:#8a5e00; }
+        .role-receptionist  { background:#d1f2eb; color:#1a7a4a; }
+        .role-doctor        { background:#d6eaf8; color:#1a6b8a; }
+
+        /* ── Main Content ── */
+        .main-content {
+            margin-left: 256px;
+            padding: 28px;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* ── Cards ── */
+        .card-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-panel-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-panel-title i {
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        /* Metric cards */
+        .metric-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.15s;
+        }
+
+        .metric-card:hover { box-shadow: var(--shadow-md); }
+
+        .metric-label {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        .metric-icon {
+            width: 46px; height: 46px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* ── Buttons ── */
+        .btn-primary-custom {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            padding: 9px 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary-custom:hover {
+            background-color: #155c77;
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(26,107,138,0.3);
+        }
+
+        .btn-outline-custom {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            border-radius: 9px;
+            padding: 9px 18px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-outline-custom:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        /* ── Forms ── */
+        .form-control, .form-select {
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            padding: 9px 13px;
+            font-size: 0.875rem;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,107,138,0.12);
+            color: var(--text);
+            outline: none;
+        }
+
+        .form-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        /* ── Tables ── */
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.875rem;
+        }
+
+        .custom-table th {
+            background-color: var(--bg-secondary);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .custom-table td {
+            padding: 13px 16px;
+            border-bottom: 1px solid #f0ece7;
+            color: var(--text);
+            vertical-align: middle;
+        }
+
+        .custom-table tbody tr:hover { background-color: #faf8f5; }
+        .custom-table tbody tr:last-child td { border-bottom: none; }
+
+        /* ── Timeline ── */
+        .timeline-wrap {
+            position: relative;
+            padding-left: 28px;
+        }
+
+        .timeline-wrap::before {
+            content: '';
+            position: absolute;
+            left: 8px; top: 6px; bottom: 6px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--border));
+        }
+
+        .timeline-node {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -28px;
+            top: 4px;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--primary);
+        }
+
+        /* ── Alerts ── */
+        .alert {
+            border-radius: 10px;
+            font-size: 0.875rem;
+            border: none;
+        }
+
+        .alert-success { background-color: #eafaf1; color: #1a7a4a; border-left: 4px solid #1a7a4a; }
+        .alert-danger  { background-color: #fdecea; color: var(--danger); border-left: 4px solid var(--danger); }
+        .alert-info    { background-color: var(--primary-light); color: var(--primary); border-left: 4px solid var(--primary); }
+
+        /* ── Modals ── */
+        .modal-content {
+            background-color: #fff;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border);
+            padding: 18px 24px;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .modal-title { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+        .modal-body  { padding: 22px 24px; }
+        .modal-footer { border-top: 1px solid var(--border); padding: 16px 24px; border-radius: 0 0 16px 16px; }
+
+        /* ── Badges ── */
+        .badge-status-active   { background:#d1f2eb; color:#1a7a4a; border-radius:6px; padding:3px 9px; font-size:0.72rem; font-weight:600; }
+        .badge-status-inactive { background:#fdecea; color:var(--danger); border-radius:6px; padding:3px 9px; font-size:0.72rem; font-weight:600; }
+        .badge-gray { background:#f0ece7; color:var(--text-muted); border-radius:6px; padding:3px 9px; font-size:0.72rem; font-weight:500; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c5bfb8; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+        <div class="brand-section">
+            <div class="brand-logo"><i class="fa-solid fa-heart-pulse"></i></div>
+            <div>
+                <div class="brand-name">Clinix Intel</div>
+                <div class="brand-tagline">Clinical Intelligence Platform</div>
+            </div>
+        </div>
+
+        <div class="nav-links">
+            {% if request.user.role == 'SUPER_ADMIN' %}
+                <div class="nav-section-label">Administration</div>
+                <a href="{% url 'superadmin_dashboard' %}" class="nav-item-link {% if request.resolver_match.url_name == 'superadmin_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-gauge-high"></i><span>System Dashboard</span>
+                </a>
+
+            {% elif request.user.role == 'HOSPITAL_ADMIN' %}
+                <div class="nav-section-label">Hospital Admin</div>
+                <a href="{% url 'hospitaladmin_dashboard' %}" class="nav-item-link {% if request.resolver_match.url_name == 'hospitaladmin_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-building-user"></i><span>Clinic Admin</span>
+                </a>
+
+            {% elif request.user.role == 'RECEPTIONIST' %}
+                <div class="nav-section-label">Reception</div>
+                <a href="{% url 'receptionist_dashboard' %}" class="nav-item-link {% if request.resolver_match.url_name == 'receptionist_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-id-card-clip"></i><span>Patient Registry</span>
+                </a>
+
+            {% elif request.user.role == 'DOCTOR' %}
+                <div class="nav-section-label">Clinical</div>
+                <a href="{% url 'doctor_dashboard' %}" class="nav-item-link {% if request.resolver_match.url_name == 'doctor_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-stethoscope"></i><span>Doctor Portal</span>
+                </a>
+                <a href="{% url 'ai_assistant' %}" class="nav-item-link {% if request.resolver_match.url_name == 'ai_assistant' %}active{% endif %}">
+                    <i class="fa-solid fa-robot"></i><span>AI Assistant</span>
+                </a>
+            {% endif %}
+
+            <div style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 20px;">
+                <a href="{% url 'logout' %}" class="nav-item-link danger-link">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i><span>Sign Out</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            {% if request.user.tenant %}
+                <i class="fa-solid fa-hospital me-1"></i> {{ request.user.tenant.name }}
+            {% else %}
+                <i class="fa-solid fa-globe me-1"></i> Platform Root
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- ── Top Header ── -->
+    <header class="top-header">
+        <div>
+            <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+            <div class="page-subtitle">{% block page_subtitle %}{% endblock %}</div>
+        </div>
+
+        <div class="user-badge">
+            <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+            <span style="font-weight:600; font-size:0.85rem;">{{ request.user.username }}</span>
+            <span class="role-pill
+                {% if request.user.role == 'SUPER_ADMIN' %}role-super
+                {% elif request.user.role == 'HOSPITAL_ADMIN' %}role-admin
+                {% elif request.user.role == 'RECEPTIONIST' %}role-receptionist
+                {% else %}role-doctor{% endif %}">
+                {{ request.user.get_role_display }}
+            </span>
+        </div>
+    </header>
+
+    <!-- ── Main Content ── -->
+    <main class="main-content">
+        {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

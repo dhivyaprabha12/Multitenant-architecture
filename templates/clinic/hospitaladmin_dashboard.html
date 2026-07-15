@@ -1,0 +1,250 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Hospital Admin — {{ hospital.name }} — Clinix Intel{% endblock %}
+{% block page_title %}{{ hospital.name }}{% endblock %}
+{% block page_subtitle %}Staff management and clinic administration panel{% endblock %}
+
+{% block content %}
+
+<!-- Action Bar -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 style="font-size:1.15rem; font-weight:700; color:var(--text); margin:0;">Staff Directory</h2>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">Manage doctors and receptionists for your clinic</p>
+    </div>
+    <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#createUserModal">
+        <i class="fa-solid fa-user-plus"></i> Add Staff Member
+    </button>
+</div>
+
+<!-- Metric Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="metric-card">
+            <div>
+                <div class="metric-label">Doctors</div>
+                <div class="metric-value" style="color:var(--primary);">{{ doctors_count }}</div>
+            </div>
+            <div class="metric-icon" style="background:#e6f3f8; color:var(--primary);">
+                <i class="fa-solid fa-user-doctor"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="metric-card">
+            <div>
+                <div class="metric-label">Patients</div>
+                <div class="metric-value" style="color:var(--success);">{{ patients_count }}</div>
+            </div>
+            <div class="metric-icon" style="background:#eafaf1; color:var(--success);">
+                <i class="fa-solid fa-hospital-user"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="metric-card">
+            <div>
+                <div class="metric-label">Consultations</div>
+                <div class="metric-value" style="color:#6c3fc5;">{{ consultations_count }}</div>
+            </div>
+            <div class="metric-icon" style="background:#e8e2f7; color:#6c3fc5;">
+                <i class="fa-solid fa-notes-medical"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Row -->
+<div class="row g-3">
+    <!-- Staff Table -->
+    <div class="col-lg-8">
+        <div class="card-panel">
+            <div class="card-panel-title">
+                <i class="fa-solid fa-users-gear"></i> Staff Members
+            </div>
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Staff Member</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                            <tr>
+                                <td>
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <div style="width:32px;height:32px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0;">
+                                            {{ u.username|first|upper }}
+                                        </div>
+                                        <span style="font-weight:600;">{{ u.username }}</span>
+                                    </div>
+                                </td>
+                                <td style="color:var(--text-muted); font-size:0.85rem;">{{ u.email }}</td>
+                                <td>
+                                    <span class="role-pill
+                                        {% if u.role == 'DOCTOR' %}role-doctor
+                                        {% elif u.role == 'RECEPTIONIST' %}role-receptionist
+                                        {% else %}role-admin{% endif %}">
+                                        {{ u.get_role_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if u.is_active %}
+                                        <span class="badge-status-active">Active</span>
+                                    {% else %}
+                                        <span class="badge-status-inactive">Suspended</span>
+                                    {% endif %}
+                                </td>
+                                <td style="color:var(--text-muted); font-size:0.82rem;">{{ u.date_joined|date:"M d, Y" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" style="text-align:center; padding:32px; color:var(--text-muted);">
+                                    <i class="fa-solid fa-users fa-2x mb-3 d-block" style="opacity:0.25;"></i>
+                                    No staff added yet.<br>
+                                    <button class="btn-primary-custom mt-3" style="font-size:0.82rem;" data-bs-toggle="modal" data-bs-target="#createUserModal">
+                                        <i class="fa-solid fa-user-plus"></i> Add First Staff Member
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clinic Profile -->
+    <div class="col-lg-4">
+        <div class="card-panel">
+            <div class="card-panel-title">
+                <i class="fa-solid fa-hospital"></i> Clinic Profile
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px;">
+                <div>
+                    <div style="font-size:0.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Hospital Name</div>
+                    <div style="font-weight:600;color:var(--text);">{{ hospital.name }}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Subdomain</div>
+                    <code style="background:var(--bg-secondary);padding:3px 8px;border-radius:5px;font-size:0.82rem;color:var(--primary);">
+                        {{ hospital.tenant.subdomain }}.clinix.com
+                    </code>
+                </div>
+                <div>
+                    <div style="font-size:0.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Contact Email</div>
+                    <div style="color:var(--text);font-size:0.88rem;">{{ hospital.contact_email }}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Phone</div>
+                    <div style="color:var(--text);font-size:0.88rem;">{{ hospital.phone_number }}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.72rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Address</div>
+                    <div style="color:var(--text-muted);font-size:0.85rem;line-height:1.5;">{{ hospital.address }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ── Add Staff Modal ── -->
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createUserModalLabel">
+                    <i class="fa-solid fa-user-plus me-2" style="color:var(--primary);"></i>
+                    Add New Staff Member
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'hospitaladmin_dashboard' %}">
+                {% csrf_token %}
+                <input type="hidden" name="create_user" value="1">
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Role <span style="color:var(--danger);">*</span></label>
+                        <select name="role" id="roleSelect" class="form-select" onchange="toggleDoctorFields()" required>
+                            <option value="RECEPTIONIST">Receptionist</option>
+                            <option value="DOCTOR">Doctor</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Username <span style="color:var(--danger);">*</span></label>
+                            <input type="text" name="username" class="form-control" placeholder="e.g. dr_smith" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Password <span style="color:var(--danger);">*</span></label>
+                            <input type="text" name="password" class="form-control" placeholder="Temp password" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email Address <span style="color:var(--danger);">*</span></label>
+                        <input type="email" name="email" class="form-control" placeholder="staff@clinic.com" required>
+                    </div>
+
+                    <!-- Doctor-specific Fields -->
+                    <div id="doctorFields" style="display:none;">
+                        <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:4px;">
+                            <div style="font-size:0.78rem; font-weight:700; color:var(--primary); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:14px;">
+                                <i class="fa-solid fa-user-doctor me-1"></i> Doctor Profile
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Full Name <span style="color:var(--danger);">*</span></label>
+                                <input type="text" name="name" id="doctorName" class="form-control" placeholder="Dr. John Smith">
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <label class="form-label">Specialty</label>
+                                    <input type="text" name="specialty" class="form-control" placeholder="e.g. Cardiology">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Contact Phone</label>
+                                    <input type="text" name="phone" class="form-control" placeholder="+91 98765 43210">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-primary-custom">
+                        <i class="fa-solid fa-user-plus"></i> Create User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleDoctorFields() {
+        const role = document.getElementById('roleSelect').value;
+        const doctorFields = document.getElementById('doctorFields');
+        const nameField = document.getElementById('doctorName');
+        if (role === 'DOCTOR') {
+            doctorFields.style.display = 'block';
+            nameField.setAttribute('required', 'required');
+        } else {
+            doctorFields.style.display = 'none';
+            nameField.removeAttribute('required');
+        }
+    }
+</script>
+{% endblock %}

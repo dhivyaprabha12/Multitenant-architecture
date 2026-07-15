@@ -1,0 +1,411 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}AI Clinical Assistant — Clinix Intel{% endblock %}
+{% block page_title %}AI Clinical Assistant{% endblock %}
+{% block page_subtitle %}Query your clinic's patient database in natural language{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+    .chat-wrap {
+        height: 460px;
+        overflow-y: auto;
+        padding: 16px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .msg {
+        max-width: 82%;
+        animation: fadeUp 0.2s ease;
+    }
+
+    .msg-user {
+        margin-left: auto;
+        background: var(--primary);
+        color: #fff;
+        border-radius: 16px 16px 4px 16px;
+        padding: 11px 16px;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    .msg-ai {
+        margin-right: auto;
+        background: #fff;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 16px 16px 16px 4px;
+        padding: 13px 16px;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        box-shadow: var(--shadow);
+    }
+
+    .msg-ai .ts {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        text-align: right;
+        margin-top: 6px;
+    }
+
+    .plan-badge {
+        font-family: 'Courier New', monospace;
+        font-size: 0.75rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-top: 10px;
+        color: var(--text-muted);
+    }
+
+    .plan-badge .plan-title {
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+    }
+
+    .context-banner {
+        background: var(--primary-light);
+        border: 1px solid rgba(26,107,138,0.25);
+        color: var(--primary);
+        border-radius: 10px;
+        padding: 11px 16px;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .chip {
+        display: inline-block;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 5px 13px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.15s;
+        margin: 3px;
+    }
+
+    .chip:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-light);
+    }
+
+    /* Markdown Table Styling inside Chat */
+    .msg-ai table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0;
+        font-size: 0.8rem;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .msg-ai th, .msg-ai td {
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        text-align: left;
+    }
+    .msg-ai th {
+        background-color: var(--bg);
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+    .msg-ai tr:nth-child(even) {
+        background-color: rgba(0,0,0,0.015);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if active_patient %}
+    <div class="context-banner">
+        <span>
+            <i class="fa-solid fa-circle-check me-2"></i>
+            Patient context: <strong>{{ active_patient.name }}</strong>
+            <code style="margin-left:6px; background:#fff; padding:1px 7px; border-radius:5px; font-size:0.78rem;">{{ active_patient.patient_id }}</code>
+        </span>
+        <a href="{% url 'ai_assistant' %}" style="font-size:0.78rem; color:var(--primary); text-decoration:none; font-weight:600;">
+            <i class="fa-solid fa-xmark me-1"></i>Clear
+        </a>
+    </div>
+{% endif %}
+
+<div class="row g-3">
+    <!-- Chat Panel -->
+    <div class="col-lg-8">
+        <div class="card-panel" style="padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+                <h5 style="margin:0; font-size:1.05rem; font-weight:600; color:var(--text);"><i class="fa-solid fa-comments me-2" style="color:var(--primary);"></i>Assistant Chat</h5>
+                <button type="button" id="clearChatBtn" class="btn btn-outline-danger btn-sm" style="font-size:0.75rem; padding:4px 10px; border-radius:6px; transition:all 0.15s;">
+                    <i class="fa-solid fa-trash-can me-1"></i>Clear Chat
+                </button>
+            </div>
+
+            <!-- Chat Box -->
+            <div class="chat-wrap mb-3" id="chatBox">
+                <!-- Welcome greeting -->
+                <div class="msg msg-ai">
+                    <p style="margin:0 0 8px;">
+                        Hello, <strong>Dr. {{ doctor.name }}</strong>. I am your Clinical Intelligence Assistant, powered by RAG + Groq AI.
+                    </p>
+                    <p style="margin:0; font-size:0.82rem; color:var(--text-muted);">Ask me anything about your clinic's patient database:</p>
+                    <ul style="margin:6px 0 0; padding-left:18px; font-size:0.82rem; color:var(--text-muted); line-height:1.8;">
+                        <li>List all patients with diabetes</li>
+                        <li>What medicine was prescribed to John last visit?</li>
+                        <li>How many consultations this month?</li>
+                        {% if active_patient %}<li>Summarize this patient's full history</li>{% endif %}
+                    </ul>
+                </div>
+
+                {% for chat in chat_history %}
+                    <div class="msg msg-user">{{ chat.query }}</div>
+                    <div class="msg msg-ai">
+                        <div class="markdown-content" style="margin:0;">{{ chat.response }}</div>
+                        <div class="ts">{{ chat.created_at|date:"H:i" }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Quick Chips -->
+            <div style="margin-bottom:10px;">
+                <span class="chip" onclick="fillQuery(this)">List all patients</span>
+                <span class="chip" onclick="fillQuery(this)">Recent consultations</span>
+                <span class="chip" onclick="fillQuery(this)">Patients over 50</span>
+                {% if active_patient %}
+                    <span class="chip" onclick="fillQuery(this)">Summarize this patient</span>
+                {% endif %}
+            </div>
+
+            <!-- Input -->
+            <form id="chatForm">
+                <div style="display:flex; gap:8px;">
+                    <div style="position:relative; flex:1;">
+                        <i class="fa-solid fa-comment-medical" style="position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:0.85rem;"></i>
+                        <input type="text" id="queryInput" class="form-control" style="padding-left:38px;"
+                               placeholder="Type your clinical query..." required autocomplete="off">
+                    </div>
+                    <button type="submit" id="sendBtn" class="btn-primary-custom" style="white-space:nowrap; min-width:90px;">
+                        <span id="btnText"><i class="fa-solid fa-paper-plane me-1"></i>Send</span>
+                        <span id="btnSpinner" class="d-none">
+                            <span class="spinner-border spinner-border-sm" role="status"></span>
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sidebar Info -->
+    <div class="col-lg-4">
+        <div class="card-panel mb-3">
+            <div class="card-panel-title"><i class="fa-solid fa-shield-halved"></i> Security Model</div>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px; line-height:1.6;">
+                All queries are tenant-isolated. Your AI only sees data from <strong>{{ request.user.tenant.name }}</strong>.
+            </p>
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:0.8rem;">
+                <div style="color:var(--text-muted); font-size:0.7rem; text-transform:uppercase; font-weight:600; margin-bottom:4px;">Active Tenant ID</div>
+                <code style="color:var(--primary);">{{ request.user.tenant.id }}</code>
+            </div>
+        </div>
+
+        <div class="card-panel">
+            <div class="card-panel-title"><i class="fa-solid fa-microchip"></i> RAG Index</div>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
+                Database models indexed in Qdrant vector store:
+            </p>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem;">
+                    <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
+                    <span style="color:var(--text);">Patient</span>
+                    <span style="color:var(--text-muted); font-size:0.72rem;">indexed</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem;">
+                    <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
+                    <span style="color:var(--text);">Doctor</span>
+                    <span style="color:var(--text-muted); font-size:0.72rem;">indexed</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem;">
+                    <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
+                    <span style="color:var(--text);">Consultation</span>
+                    <span style="color:var(--text-muted); font-size:0.72rem;">indexed</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem;">
+                    <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
+                    <span style="color:var(--text);">Prescription</span>
+                    <span style="color:var(--text-muted); font-size:0.72rem;">indexed</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem;">
+                    <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
+                    <span style="color:var(--text);">MedicalReport</span>
+                    <span style="color:var(--text-muted); font-size:0.72rem;">indexed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{% if active_patient %}
+<script id="activePatientData" type="application/json">{"pk": "{{ active_patient.pk }}"}</script>
+{% endif %}
+<script>
+    const chatBox = document.getElementById('chatBox');
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // Parse markdown on initial page load
+    function parseMarkdownElements() {
+        document.querySelectorAll('.markdown-content').forEach(el => {
+            el.innerHTML = marked.parse(el.textContent);
+            el.classList.remove('markdown-content'); // prevent re-parsing
+        });
+    }
+    parseMarkdownElements();
+
+    function fillQuery(el) {
+        document.getElementById('queryInput').value = el.textContent.trim();
+        document.getElementById('queryInput').focus();
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const query = document.getElementById('queryInput').value.trim();
+        if (!query) return;
+
+        const input = document.getElementById('queryInput');
+        const btn = document.getElementById('sendBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+
+        input.disabled = true;
+        btn.disabled = true;
+        btnText.classList.add('d-none');
+        btnSpinner.classList.remove('d-none');
+
+        // Append user message
+        const userDiv = document.createElement('div');
+        userDiv.className = 'msg msg-user';
+        userDiv.textContent = query;
+        chatBox.appendChild(userDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        input.value = '';
+
+        // Typing indicator
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'msg msg-ai';
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1" style="color:var(--text-muted);"></i><span style="color:var(--text-muted); font-size:0.82rem;">AI is thinking...</span>';
+        chatBox.appendChild(typingDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        const payload = { query };
+        const _patientEl = document.getElementById('activePatientData');
+        if (_patientEl) payload.patient_pk = JSON.parse(_patientEl.textContent).pk;
+
+        fetch("{% url 'ai_chat_endpoint' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('typingIndicator')?.remove();
+            const aiDiv = document.createElement('div');
+            aiDiv.className = 'msg msg-ai';
+
+            let html = `<div style="margin:0;">${marked.parse(data.response)}</div>`;
+
+            aiDiv.innerHTML = html;
+            chatBox.appendChild(aiDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        })
+        .catch(err => {
+            document.getElementById('typingIndicator')?.remove();
+            const errDiv = document.createElement('div');
+            errDiv.className = 'msg msg-ai';
+            errDiv.innerHTML = `<p style="margin:0; color:var(--danger);"><i class="fa-solid fa-circle-exclamation me-1"></i>${escapeHtml(err.message)}</p>`;
+            chatBox.appendChild(errDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        })
+        .finally(() => {
+            input.disabled = false;
+            btn.disabled = false;
+            btnText.classList.remove('d-none');
+            btnSpinner.classList.add('d-none');
+            input.focus();
+        });
+    });
+
+    function escapeHtml(t) {
+        return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function getCookie(name) {
+        let v = null;
+        document.cookie.split(';').forEach(c => {
+            const [k, val] = c.trim().split('=');
+            if (k === name) v = decodeURIComponent(val);
+        });
+        return v;
+    }
+
+    // Clear Chat History functionality
+    document.getElementById('clearChatBtn').addEventListener('click', function() {
+        if (!confirm("Are you sure you want to clear your chat history?")) return;
+        
+        const btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>Clearing...';
+
+        fetch("{% url 'clear_chat_history' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                // Remove all user and ai messages except the first welcome message
+                const messages = Array.from(chatBox.children);
+                for (let i = 1; i < messages.length; i++) {
+                    messages[i].remove();
+                }
+            } else {
+                alert("Failed to clear chat: " + (data.error || "Unknown error"));
+            }
+        })
+        .catch(err => {
+            alert("Error clearing chat: " + err.message);
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-trash-can me-1"></i>Clear Chat';
+        });
+    });
+</script>
+{% endblock %}

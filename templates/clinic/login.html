@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — Clinix Intel</title>
+    <meta name="description" content="Clinix Intel — AI-Powered Multi-Tenant Clinical Intelligence Platform. Secure staff login.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg:      #f5f0eb;
+            --primary: #1a6b8a;
+            --accent:  #2ea8c8;
+            --text:    #1a2332;
+            --muted:   #6b7a8d;
+            --border:  #ddd8d2;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ── Left Panel ── */
+        .left-panel {
+            width: 42%;
+            background: var(--primary);
+            background-image:
+                radial-gradient(ellipse at 20% 80%, rgba(46,168,200,0.35) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 10%, rgba(26,107,138,0.6) 0%, transparent 50%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px 44px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            right: -60px; top: 50%;
+            transform: translateY(-50%);
+            width: 120px; height: 120px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 50%;
+        }
+
+        .left-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .left-brand-icon {
+            width: 44px; height: 44px;
+            background: rgba(255,255,255,0.18);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .left-brand-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+        }
+
+        .left-brand-tagline {
+            font-size: 0.72rem;
+            opacity: 0.7;
+            margin-top: 2px;
+        }
+
+        .left-hero {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 32px 0;
+        }
+
+        .left-hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .left-hero p {
+            font-size: 0.9rem;
+            opacity: 0.75;
+            line-height: 1.7;
+            max-width: 300px;
+        }
+
+        .feature-list {
+            margin-top: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.83rem;
+            opacity: 0.85;
+        }
+
+        .feature-dot {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .left-footer {
+            font-size: 0.72rem;
+            opacity: 0.5;
+        }
+
+        /* ── Right Panel (form) ── */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 32px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .login-heading {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .login-sub {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 7px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 14px 11px 40px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text);
+            transition: border-color 0.15s, box-shadow 0.15s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,107,138,0.12);
+        }
+
+        .btn-signin {
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 13px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-signin:hover {
+            background: #155c77;
+            box-shadow: 0 4px 14px rgba(26,107,138,0.35);
+        }
+
+        .security-note {
+            margin-top: 24px;
+            padding: 12px 16px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .security-note i { color: var(--primary); margin-top: 1px; flex-shrink: 0; }
+
+        .alert-login {
+            background: #fdecea;
+            border-left: 4px solid #c0392b;
+            border-radius: 9px;
+            padding: 11px 14px;
+            font-size: 0.84rem;
+            color: #c0392b;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .alert-login-success {
+            background: #eafaf1;
+            border-left: 4px solid #1a7a4a;
+            border-radius: 9px;
+            padding: 11px 14px;
+            font-size: 0.84rem;
+            color: #1a7a4a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        /* hide left panel on small screens */
+        @media (max-width: 768px) {
+            .left-panel { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Left Panel ── -->
+    <div class="left-panel">
+        <div class="left-brand">
+            <div class="left-brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+            <div>
+                <div class="left-brand-name">Clinix Intel</div>
+                <div class="left-brand-tagline">Clinical Intelligence Platform</div>
+            </div>
+        </div>
+
+        <div class="left-hero">
+            <h1>AI-Powered Clinical Intelligence</h1>
+            <p>Secure, multi-tenant platform for hospitals. Manage patients, consultations, and unlock AI-driven clinical insights.</p>
+
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-dot"><i class="fa-solid fa-hospital"></i></div>
+                    <span>Complete hospital data isolation per tenant</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-dot"><i class="fa-solid fa-robot"></i></div>
+                    <span>RAG-powered AI assistant for patient data</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-dot"><i class="fa-solid fa-shield-halved"></i></div>
+                    <span>Role-based access: Super Admin, Doctor, Receptionist</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-dot"><i class="fa-solid fa-file-medical"></i></div>
+                    <span>Full consultation &amp; prescription history</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="left-footer">
+            © 2026 Clinix Intel. All sessions and actions are logged for compliance.
+        </div>
+    </div>
+
+    <!-- ── Right Panel ── -->
+    <div class="right-panel">
+        <div class="login-box">
+            <h1 class="login-heading">Welcome back</h1>
+            <p class="login-sub">Sign in to your clinical workspace</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    {% if message.tags == 'error' %}
+                        <div class="alert-login">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            {{ message }}
+                        </div>
+                    {% else %}
+                        <div class="alert-login-success">
+                            <i class="fa-solid fa-circle-check"></i>
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input type="text" name="username" id="username" class="form-input"
+                               placeholder="Enter your username" required autocomplete="username">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" name="password" id="password" class="form-input"
+                               placeholder="Enter your password" required autocomplete="current-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-signin" id="signInBtn">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    Sign In to Workspace
+                </button>
+            </form>
+
+            <div class="security-note">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Multi-tenant access controls enforced. All login attempts are recorded for compliance.</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add loading state on form submit
+        document.querySelector('form').addEventListener('submit', function() {
+            const btn = document.getElementById('signInBtn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in…';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>

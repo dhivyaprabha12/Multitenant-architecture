@@ -1,0 +1,333 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Super Admin Dashboard — Clinix Intel{% endblock %}
+{% block page_title %}Platform Dashboard{% endblock %}
+{% block page_subtitle %}System-wide monitoring, tenant provisioning and compliance logs{% endblock %}
+
+{% block extra_head %}
+<style>
+.btn-tenant-suspend { color: var(--danger) !important; border-color: var(--danger) !important; }
+.btn-tenant-activate { color: var(--success) !important; border-color: var(--success) !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Action Bar -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 style="font-size:1.15rem; font-weight:700; color:var(--text); margin:0;">Managed Hospitals</h2>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">All tenant accounts on this platform</p>
+    </div>
+    <button class="btn-primary-custom" data-bs-toggle="modal" data-bs-target="#createTenantModal">
+        <i class="fa-solid fa-plus"></i> Provision New Hospital
+    </button>
+</div>
+
+<!-- Metric Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="metric-card">
+            <div>
+                <div class="metric-label">Total Hospitals</div>
+                <div class="metric-value">{{ total_hospitals }}</div>
+            </div>
+            <div class="metric-icon" style="background:#e6f3f8; color:var(--primary);">
+                <i class="fa-solid fa-hospital"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="metric-card">
+            <div>
+                <div class="metric-label">Active Hospitals</div>
+                <div class="metric-value" style="color:var(--success);">{{ active_hospitals }}</div>
+            </div>
+            <div class="metric-icon" style="background:#eafaf1; color:var(--success);">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="metric-card">
+            <div>
+                <div class="metric-label">Registered Staff</div>
+                <div class="metric-value">{{ total_users }}</div>
+            </div>
+            <div class="metric-icon" style="background:#fff3cd; color:var(--warning);">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="metric-card">
+            <div>
+                <div class="metric-label">AI Queries Total</div>
+                <div class="metric-value" style="color:#6c3fc5;">{{ total_ai_queries }}</div>
+            </div>
+            <div class="metric-icon" style="background:#e8e2f7; color:#6c3fc5;">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Row -->
+<div class="row g-3">
+    <!-- Tenants Table -->
+    <div class="col-lg-8">
+        <div class="card-panel">
+            <div class="card-panel-title">
+                <i class="fa-solid fa-hospital-user"></i>
+                Hospital Tenant Accounts
+            </div>
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Hospital Name</th>
+                            <th>Subdomain</th>
+                            <th>Staff</th>
+                            <th>Patients</th>
+                            <th>Status</th>
+                            <th style="text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tenant in tenants %}
+                            <tr>
+                                <td>
+                                    <div style="font-weight:600; color:var(--text);">{{ tenant.name }}</div>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">
+                                        Registered {{ tenant.created_at|date:"M d, Y" }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <code style="background:var(--bg-secondary); padding:2px 8px; border-radius:5px; font-size:0.8rem; color:var(--primary);">
+                                        {{ tenant.subdomain }}
+                                    </code>
+                                </td>
+                                <td style="font-weight:600;">{{ tenant.user_count }}</td>
+                                <td style="font-weight:600;">{{ tenant.patient_count }}</td>
+                                <td>
+                                    {% if tenant.is_active %}
+                                        <span class="badge-status-active"><i class="fa-solid fa-circle me-1" style="font-size:0.5rem;"></i>Active</span>
+                                    {% else %}
+                                        <span class="badge-status-inactive"><i class="fa-solid fa-circle me-1" style="font-size:0.5rem;"></i>Suspended</span>
+                                    {% endif %}
+                                </td>
+                                <td style="text-align:right;">
+                                    <a href="{% url 'toggle_tenant_status' tenant.id %}"
+                                       class="btn-outline-custom {% if tenant.is_active %}btn-tenant-suspend{% else %}btn-tenant-activate{% endif %}"
+                                       style="font-size:0.78rem; padding:5px 13px;"
+                                       onclick="return confirm('Are you sure you want to {% if tenant.is_active %}suspend{% else %}activate{% endif %} {{ tenant.name }}?')">
+                                        {% if tenant.is_active %}
+                                            <i class="fa-solid fa-ban me-1"></i>Suspend
+                                        {% else %}
+                                            <i class="fa-solid fa-check me-1"></i>Activate
+                                        {% endif %}
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" style="text-align:center; color:var(--text-muted); padding:32px; font-size:0.875rem;">
+                                    <i class="fa-solid fa-hospital fa-2x mb-3 d-block" style="opacity:0.3;"></i>
+                                    No hospitals registered yet.<br>
+                                    <button class="btn-primary-custom mt-3" style="font-size:0.82rem;" data-bs-toggle="modal" data-bs-target="#createTenantModal">
+                                        <i class="fa-solid fa-plus"></i> Provision First Hospital
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Log -->
+    <div class="col-lg-4">
+        <div class="card-panel" style="max-height:520px; overflow:hidden; display:flex; flex-direction:column;">
+            <div class="card-panel-title">
+                <i class="fa-solid fa-shield-halved"></i>
+                Security Audit Log
+            </div>
+            <div style="overflow-y:auto; flex:1; margin:0 -24px; padding:0 24px;">
+                {% for log in audit_logs %}
+                    <div style="padding:10px 12px; margin-bottom:6px; background:var(--bg); border-radius:9px; border-left:3px solid var(--border); font-size:0.82rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                            <span style="font-weight:600; color:var(--primary);">{{ log.user.username }}</span>
+                            <span style="color:var(--text-muted); font-size:0.72rem;">{{ log.timestamp|date:"H:i" }}</span>
+                        </div>
+                        <div style="font-weight:500; color:var(--text); margin-bottom:2px;">{{ log.action }}</div>
+                        <div style="color:var(--text-muted); font-size:0.75rem;">{{ log.details|truncatechars:80 }}</div>
+                    </div>
+                {% empty %}
+                    <div style="text-align:center; color:var(--text-muted); padding:32px 0; font-size:0.875rem;">
+                        <i class="fa-solid fa-shield-halved fa-2x mb-2 d-block" style="opacity:0.25;"></i>
+                        No audit logs yet.
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Provision New Hospital Modal ── -->
+<div class="modal fade" id="createTenantModal" tabindex="-1" aria-labelledby="createTenantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createTenantModalLabel">
+                    <i class="fa-solid fa-hospital-user me-2" style="color:var(--primary);"></i>
+                    Provision New Hospital Tenant
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'superadmin_dashboard' %}">
+                {% csrf_token %}
+                <input type="hidden" name="create_tenant" value="1">
+                <div class="modal-body">
+
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:20px;">
+                        Fill in the hospital details. A Hospital Admin account will be created automatically with the credentials you provide below.
+                    </p>
+
+                    <!-- Hospital Info -->
+                    <div style="background:var(--bg); border-radius:10px; padding:16px 18px; margin-bottom:18px; border:1px solid var(--border);">
+                        <div style="font-size:0.78rem; font-weight:700; color:var(--primary); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:14px;">
+                            <i class="fa-solid fa-hospital me-1"></i> Hospital Information
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Hospital / Clinic Name <span style="color:var(--danger);">*</span></label>
+                                <input type="text" name="name" class="form-control" placeholder="e.g. City General Hospital" required value="{{ form_data.name|default:'' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Subdomain Slug <span style="color:var(--danger);">*</span></label>
+                                <div class="input-group" style="border-radius:9px; overflow:hidden; border:1px solid var(--border);">
+                                    <input type="text" name="subdomain" id="id_subdomain" class="form-control" style="border:none; border-radius:0;" placeholder="cityhospital" required
+                                           oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9]/g,'')" value="{{ form_data.subdomain|default:'' }}">
+                                    <span class="input-group-text" style="background:var(--bg-secondary); border:none; color:var(--text-muted); font-size:0.8rem;">.clinix.com</span>
+                                </div>
+                                <div id="subdomain-feedback" style="margin-top:4px; min-height:20px;"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Email <span style="color:var(--danger);">*</span></label>
+                                <input type="email" name="contact_email" class="form-control" placeholder="admin@hospital.com" required value="{{ form_data.contact_email|default:'' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone Number <span style="color:var(--danger);">*</span></label>
+                                <input type="text" name="phone_number" class="form-control" placeholder="+91 98765 43210" required value="{{ form_data.phone_number|default:'' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Address</label>
+                                <textarea name="address" rows="2" class="form-control" placeholder="Hospital address...">{{ form_data.address|default:'' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Account -->
+                    <div style="background:var(--bg); border-radius:10px; padding:16px 18px; border:1px solid var(--border);">
+                        <div style="font-size:0.78rem; font-weight:700; color:#8a5e00; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:14px;">
+                            <i class="fa-solid fa-user-shield me-1"></i> Primary Administrator Account
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Admin Username <span style="color:var(--danger);">*</span></label>
+                                <input type="text" name="admin_username" id="id_admin_username" class="form-control" placeholder="admin_cityhosp" required value="{{ form_data.admin_username|default:'' }}">
+                                <div id="username-feedback" style="margin-top:4px; min-height:20px;"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Admin Email <span style="color:var(--danger);">*</span></label>
+                                <input type="email" name="admin_email" class="form-control" placeholder="admin@cityhosp.com" required value="{{ form_data.admin_email|default:'' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Temporary Password <span style="color:var(--danger);">*</span></label>
+                                <input type="text" name="admin_password" class="form-control" placeholder="TempPass@2026!" required>
+                                <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">
+                                    <i class="fa-solid fa-info-circle me-1"></i>Share this securely with the hospital.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-primary-custom">
+                        <i class="fa-solid fa-hospital-user"></i> Provision Hospital
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Reopen modal if there was a validation error
+    {% if reopen_modal %}
+    var myModal = new bootstrap.Modal(document.getElementById('createTenantModal'));
+    myModal.show();
+    {% endif %}
+
+    const checkAvailability = (field, value, feedbackEl) => {
+        if (!value) {
+            feedbackEl.innerHTML = '';
+            return;
+        }
+        feedbackEl.innerHTML = '<span style="color: var(--text-muted); font-size: 0.8rem;"><i class="fa-solid fa-circle-notch fa-spin me-1"></i>Checking availability...</span>';
+        
+        const url = `{% url 'check_field_availability' %}?field=${field}&value=${encodeURIComponent(value)}`;
+        fetch(url)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.available) {
+                    feedbackEl.innerHTML = `<span style="color: var(--success); font-size: 0.8rem; font-weight: 500;"><i class="fa-solid fa-circle-check me-1"></i>Available</span>`;
+                } else {
+                    feedbackEl.innerHTML = `<span style="color: var(--danger); font-size: 0.8rem; font-weight: 500;"><i class="fa-solid fa-circle-xmark me-1"></i>Already taken</span>`;
+                }
+            })
+            .catch(error => {
+                console.error('Error checking availability:', error);
+                feedbackEl.innerHTML = '<span style="color: var(--text-muted); font-size: 0.8rem;">Could not verify availability</span>';
+            });
+    };
+
+    const debounce = (func, delay) => {
+        let timer;
+        return function(...args) {
+            clearTimeout(timer);
+            timer = setTimeout(() => func.apply(this, args), delay);
+        };
+    };
+
+    const subdomainInput = document.getElementById('id_subdomain');
+    const subdomainFeedback = document.getElementById('subdomain-feedback');
+    if (subdomainInput && subdomainFeedback) {
+        subdomainInput.addEventListener('input', debounce(function() {
+            const cleanVal = this.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+            checkAvailability('subdomain', cleanVal, subdomainFeedback);
+        }, 400));
+    }
+
+    const usernameInput = document.getElementById('id_admin_username');
+    const usernameFeedback = document.getElementById('username-feedback');
+    if (usernameInput && usernameFeedback) {
+        usernameInput.addEventListener('input', debounce(function() {
+            checkAvailability('username', this.value.trim(), usernameFeedback);
+        }, 400));
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+django>=4.2,<5.1
+djangorestframework
+qdrant-client
+langchain
+langchain-core
+langchain-community
+langchain-groq
+sentence-transformers
+python-dotenv
+pillow
+requests
